@@ -36,7 +36,7 @@ button.play{font:inherit;font-weight:700;padding:6px 14px;border:1px solid #1a1a
 <label><span data-i18n="measure"></span><select id="m"><option value="el" data-i18n="m_el"></option><option value="pct" data-i18n="m_pct"></option><option value="det" data-i18n="m_det"></option></select></label>
 <label><span data-i18n="sex"></span><select id="sex"><option value="total" data-i18n="s_total"></option><option value="female" data-i18n="s_female"></option><option value="male" data-i18n="s_male"></option></select></label>
 <label><span data-i18n="age"></span><select id="age"></select></label>
-<label><span data-i18n="mapcrit"></span><select id="mc"><option value="categorical" data-i18n="c_cat"></option><option value="continuous" data-i18n="c_con"></option></select></label>
+<label><span data-i18n="mapcrit"></span><select id="mc"><option value="Lungenkrebs-Früherkennungs-Verordnung" data-i18n="c_cat"></option><option value="continuous" data-i18n="c_con"></option></select></label>
 </div>
 <div class="yr"><button class="play" id="play" type="button"></button><input type="range" id="year" min="2015" max="2035" value="2015" aria-label="Year"><output id="yo">2015</output><span class="tag" id="tag"></span></div>
 <div class="kpis" id="kpis"></div>
@@ -50,12 +50,12 @@ button.play{font:inherit;font-weight:700;padding:6px 14px;border:1px solid #1a1a
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-var Y0=2015,Y1=2035,PROJ=2025,SEXES=["total","female","male"],CR=["categorical","continuous"],CC={categorical:"#1a1a1a",continuous:"#DD0000"},AGES=["50-54","55-59","60-64","65-69","70-74"];
+var Y0=2015,Y1=2035,PROJ=2025,SEXES=["total","female","male"],CR=["Lungenkrebs-Früherkennungs-Verordnung","continuous"],CC={Lungenkrebs-Früherkennungs-Verordnung:"#1a1a1a",continuous:"#DD0000"},AGES=["50-54","55-59","60-64","65-69","70-74"];
 var LOC={en:"en-US",es:"es-ES",de:"de-DE"},L="en",D={},$=function(i){return document.getElementById(i)};
 var T={
 en:{warn:"EXAMPLE DATA – FICTITIOUS VALUES. Not real figures. For testing the interface only.",back:"← Back to profile",title:"Eligibility for early cancer detection in Germany, 2015–2035",
  measure:"Measure",m_el:"Number eligible",m_pct:"Share eligible (%)",m_det:"Cancers detected",sex:"Sex",s_total:"Total",s_female:"Women",s_male:"Men",age:"Age group",age_all:"50–74 (all)",
- mapcrit:"Map shows",c_cat:"Categorical criterion",c_con:"Continuous criterion",play:"Play",pause:"Pause",obs:"Observed",proj:"Projection",
+ mapcrit:"Map shows",c_cat:"Lungenkrebs-Früherkennungs-Verordnung criterion",c_con:"Continuous criterion",play:"Play",pause:"Pause",obs:"Observed",proj:"Projection",
  k_el:"Eligible",k_det:"Cancers detected",k_of:"of the population",k_ci:"CI",t1:"Trend 2015–2035: ",t2:"Comparison by sex, year ",t3:"Map (visual aid)",t4:"Who they are – by age group",lv:"Projection →",
  mapnote:"Colour intensity follows the selected measure and criterion, on one fixed scale for all years.",
  err:"Could not load datos.xlsx. Upload it to the same folder as this page (the repository root).",
@@ -85,10 +85,10 @@ $("bar").style.background="linear-gradient(90deg,"+col(0)+","+col(.5)+","+col(1)
 $("age").innerHTML='<option value="50-74"></option>'+AGES.map(function(a){return'<option value="'+a+'">'+a+'</option>'}).join("");
 function sel(){return{m:$("m").value,sx:$("sex").value,a:$("age").value,mc:$("mc").value,y:+$("year").value}}
 function draw(){
- if(!Object.keys(D).length)return;var S=sel(),y=S.y,st=(D[[y,"total","50-74","categorical"].join("|")]||{}).st||"";
+ if(!Object.keys(D).length)return;var S=sel(),y=S.y,st=(D[[y,"total","50-74","Lungenkrebs-Früherkennungs-Verordnung"].join("|")]||{}).st||"";
  $("age").options[0].textContent=s("age_all");$("yo").textContent=y;$("play").textContent=T[L][timer?"pause":"play"];
  var isP=y>=PROJ;$("tag").textContent=s(isP?"proj":"obs");$("tag").className="tag "+(isP?"proj":"obs");
- var mn=$("m").selectedOptions[0].textContent,cn=function(c){return s(c==="categorical"?"c_cat":"c_con")};
+ var mn=$("m").selectedOptions[0].textContent,cn=function(c){return s(c==="Lungenkrebs-Früherkennungs-Verordnung"?"c_cat":"c_con")};
  $("desc").textContent=s("desc")+mn.toLowerCase()+", "+$("sex").selectedOptions[0].textContent.toLowerCase()+", "+(S.a==="50-74"?s("age_all"):S.a)+".";
  $("t1").textContent=s("t1")+mn;$("t2").textContent=s("t2")+y;$("t3").textContent=s("t3")+" – "+cn(S.mc);
  // KPIs
@@ -129,7 +129,7 @@ function stack(S){var YS=[2015,2020,2025,2030,2035],m2=S.m==="det"?"det":"el",o=
   o+='<text x="'+(x+20)+'" y="'+(Y(b.t)-4)+'" font-size="10" text-anchor="middle">'+sh(b.t,m2)+'</text>'});
   o+='<text x="'+cx+'" y="'+(H-44)+'" font-size="12" text-anchor="middle"'+(YS[gi]===S.y?' font-weight="700"':'')+'>'+YS[gi]+'</text>'});
  o+=AGES.map(function(a,k){return'<rect x="'+(58+k*78)+'" y="'+(H-30)+'" width="12" height="12" fill="#1a1a1a" opacity="'+SH[k]+'"/><text x="'+(74+k*78)+'" y="'+(H-20)+'" font-size="11">'+a+'</text>'}).join("");
- o+=CR.map(function(c,ci){return'<text x="'+(58+ci*210)+'" y="'+(H-2)+'" font-size="12" fill="'+CC[c]+'">● '+s(c==="categorical"?"c_cat":"c_con")+'</text>'}).join("");$("c3").innerHTML=o}
+ o+=CR.map(function(c,ci){return'<text x="'+(58+ci*210)+'" y="'+(H-2)+'" font-size="12" fill="'+CC[c]+'">● '+s(c==="Lungenkrebs-Früherkennungs-Verordnung"?"c_cat":"c_con")+'</text>'}).join("");$("c3").innerHTML=o}
 var timer=null;
 function setLang(l){if(!T[l])l="en";L=l;document.documentElement.lang=l;
  document.querySelectorAll("[data-i18n]").forEach(function(e){e.textContent=s(e.dataset.i18n)});
