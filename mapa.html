@@ -36,7 +36,7 @@ button.play{font:inherit;font-weight:700;padding:6px 14px;border:1px solid #1a1a
 <label><span data-i18n="measure"></span><select id="m"><option value="el" data-i18n="m_el"></option><option value="pct" data-i18n="m_pct"></option><option value="det" data-i18n="m_det"></option></select></label>
 <label><span data-i18n="sex"></span><select id="sex"><option value="total" data-i18n="s_total"></option><option value="female" data-i18n="s_female"></option><option value="male" data-i18n="s_male"></option></select></label>
 <label><span data-i18n="age"></span><select id="age"></select></label>
-<label><span data-i18n="mapcrit"></span><select id="mc"><option value="Lungenkrebs-Früherkennungs-Verordnung" data-i18n="c_cat"></option><option value="continuous" data-i18n="c_con"></option></select></label>
+<label><span data-i18n="mapcrit"></span><select id="mc"><option value="Lungenkrebs-Früherkennungs-Verordnung" data-i18n="c_cat"></option><option value="plco_2012" data-i18n="c_con"></option></select></label>
 </div>
 <div class="yr"><button class="play" id="play" type="button"></button><input type="range" id="year" min="2015" max="2035" value="2015" aria-label="Year"><output id="yo">2015</output><span class="tag" id="tag"></span></div>
 <div class="kpis" id="kpis"></div>
@@ -50,12 +50,12 @@ button.play{font:inherit;font-weight:700;padding:6px 14px;border:1px solid #1a1a
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-var Y0=2015,Y1=2035,PROJ=2025,SEXES=["total","female","male"],CR=["Lungenkrebs-Früherkennungs-Verordnung","continuous"],CC={Lungenkrebs-Früherkennungs-Verordnung:"#1a1a1a",continuous:"#DD0000"},AGES=["50-54","55-59","60-64","65-69","70-74"];
+var Y0=2015,Y1=2035,PROJ=2025,SEXES=["total","female","male"],CR=["Lungenkrebs-Früherkennungs-Verordnung","plco_2012"],CC={Lungenkrebs-Früherkennungs-Verordnung:"#1a1a1a",plco_2012:"#DD0000"},AGES=["50-54","55-59","60-64","65-69","70-74"];
 var LOC={en:"en-US",es:"es-ES",de:"de-DE"},L="en",D={},$=function(i){return document.getElementById(i)};
 var T={
 en:{warn:"EXAMPLE DATA – FICTITIOUS VALUES. Not real figures. For testing the interface only.",back:"← Back to profile",title:"Eligibility for early cancer detection in Germany, 2015–2035",
  measure:"Measure",m_el:"Number eligible",m_pct:"Share eligible (%)",m_det:"Cancers detected",sex:"Sex",s_total:"Total",s_female:"Women",s_male:"Men",age:"Age group",age_all:"50–74 (all)",
- mapcrit:"Map shows",c_cat:"Lungenkrebs-Früherkennungs-Verordnung criterion",c_con:"Continuous criterion",play:"Play",pause:"Pause",obs:"Observed",proj:"Projection",
+ mapcrit:"Map shows",c_cat:"Lungenkrebs-Früherkennungs-Verordnung criterion",c_con:"plco_2012 criterion",play:"Play",pause:"Pause",obs:"Observed",proj:"Projection",
  k_el:"Eligible",k_det:"Cancers detected",k_of:"of the population",k_ci:"CI",t1:"Trend 2015–2035: ",t2:"Comparison by sex, year ",t3:"Map (visual aid)",t4:"Who they are – by age group",lv:"Projection →",
  mapnote:"Colour intensity follows the selected measure and criterion, on one fixed scale for all years.",
  err:"Could not load datos.xlsx. Upload it to the same folder as this page (the repository root).",
