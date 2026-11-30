@@ -80,7 +80,7 @@ function g(y,sx,a,c,m){var r=D[[y,sx,a,c].join("|")];if(!r)return null;
  return m==="el"?{v:r.el,l:r.elL,h:r.elH}:{v:r.de,l:r.deL,h:r.deH}}
 function f(v,m){return v==null?"–":m==="pct"?(v*100).toLocaleString(LOC[L],{minimumFractionDigits:2,maximumFractionDigits:2})+" %":Math.round(v).toLocaleString(LOC[L])}
 function sh(v,m){return m==="pct"?(v*100).toFixed(1)+"%":v.toLocaleString(LOC[L],{notation:"compact",maximumFractionDigits:1})}
-function col(t){var A=[[255,230,128],[221,0,0],[26,26,26]],i=t<.5?0:1,u=t<.5?t*2:(t-.5)*2,a=A[i],b=A[i+1];return"rgb("+[0,1,2].map(function(k){return Math.round(a[k]+(b[k]-a[k])*u)}).join(",")+")"}
+function col(t){var A=[[255,230,128],[221,0,0],[77,77,84]],i=t<.5?0:1,u=t<.5?t*2:(t-.5)*2,a=A[i],b=A[i+1];return"rgb("+[0,1,2].map(function(k){return Math.round(a[k]+(b[k]-a[k])*u)}).join(",")+")"}
 $("bar").style.background="linear-gradient(90deg,"+col(0)+","+col(.5)+","+col(1)+")";
 $("age").innerHTML='<option value="50-74"></option>'+AGES.map(function(a){return'<option value="'+a+'">'+a+'</option>'}).join("");
 function sel(){return{m:$("m").value,sx:$("sex").value,a:$("age").value,mc:$("mc").value,y:+$("year").value}}
