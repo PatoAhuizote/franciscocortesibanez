@@ -48,6 +48,7 @@ button.play{font:inherit;font-weight:700;padding:6px 14px;border:1px solid #1a1a
 <div class="lg"><div class="b" id="bar"></div><div class="r"><span id="lo"></span><span id="hi"></span></div><p data-i18n="mapnote"></p></div></div></div>
 <p class="note" data-i18n="note"></p>
 </main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 var Y0=2015,Y1=2035,PROJ=2025,SEXES=["total","female","male"],CR=["categorical","continuous"],CC={categorical:"#1a1a1a",continuous:"#DD0000"},AGES=["50-54","55-59","60-64","65-69","70-74"];
 var LOC={en:"en-US",es:"es-ES",de:"de-DE"},L="en",D={},$=function(i){return document.getElementById(i)};
@@ -57,21 +58,21 @@ en:{warn:"EXAMPLE DATA – FICTITIOUS VALUES. Not real figures. For testing the 
  mapcrit:"Map shows",c_cat:"Categorical criterion",c_con:"Continuous criterion",play:"Play",pause:"Pause",obs:"Observed",proj:"Projection",
  k_el:"Eligible",k_det:"Cancers detected",k_of:"of the population",k_ci:"CI",t1:"Trend 2015–2035: ",t2:"Comparison by sex, year ",t3:"Map (visual aid)",t4:"Who they are – by age group",lv:"Projection →",
  mapnote:"Colour intensity follows the selected measure and criterion, on one fixed scale for all years.",
- err:"Could not load datos.csv. Upload it to the same folder as this page (the repository root).",
+ err:"Could not load datos.xlsx. Upload it to the same folder as this page (the repository root).",
  note:"Prototype. All numbers are fictitious. Shaded areas show uncertainty intervals; dashed lines are projections.",desc:"Two eligibility criteria compared – "},
 es:{warn:"DATOS DE EJEMPLO – VALORES FICTICIOS. No son cifras reales. Solo para probar la interfaz.",back:"← Volver al perfil",title:"Elegibilidad para la detección temprana de cáncer en Alemania, 2015–2035",
  measure:"Medida",m_el:"Número de elegibles",m_pct:"Proporción de elegibles (%)",m_det:"Cánceres detectados",sex:"Sexo",s_total:"Total",s_female:"Mujeres",s_male:"Hombres",age:"Grupo de edad",age_all:"50–74 (todos)",
  mapcrit:"El mapa muestra",c_cat:"Criterio categórico",c_con:"Criterio continuo",play:"Reproducir",pause:"Pausar",obs:"Observado",proj:"Proyección",
  k_el:"Elegibles",k_det:"Cánceres detectados",k_of:"de la población",k_ci:"IC",t1:"Tendencia 2015–2035: ",t2:"Comparación por sexo, año ",t3:"Mapa (apoyo visual)",t4:"Quiénes son – por grupo de edad",lv:"Proyección →",
  mapnote:"La intensidad del color sigue la medida y el criterio elegidos, con una escala fija para todos los años.",
- err:"No se pudo cargar datos.csv. Súbelo a la misma carpeta que esta página (raíz del repositorio).",
+ err:"No se pudo cargar datos.xlsx. Súbelo a la misma carpeta que esta página (raíz del repositorio).",
  note:"Prototipo. Todos los números son ficticios. Las áreas sombreadas muestran intervalos de incertidumbre; las líneas punteadas son proyecciones.",desc:"Comparación de dos criterios de elegibilidad – "},
 de:{warn:"BEISPIELDATEN – ERFUNDENE WERTE. Keine echten Zahlen. Nur zum Testen der Oberfläche.",back:"← Zurück zum Profil",title:"Eignung für die Krebsfrüherkennung in Deutschland, 2015–2035",
  measure:"Maß",m_el:"Anzahl Berechtigte",m_pct:"Anteil Berechtigte (%)",m_det:"Entdeckte Krebsfälle",sex:"Geschlecht",s_total:"Gesamt",s_female:"Frauen",s_male:"Männer",age:"Altersgruppe",age_all:"50–74 (alle)",
  mapcrit:"Karte zeigt",c_cat:"Kategoriales Kriterium",c_con:"Kontinuierliches Kriterium",play:"Abspielen",pause:"Pause",obs:"Beobachtet",proj:"Projektion",
  k_el:"Berechtigte",k_det:"Entdeckte Krebsfälle",k_of:"der Bevölkerung",k_ci:"KI",t1:"Verlauf 2015–2035: ",t2:"Vergleich nach Geschlecht, Jahr ",t3:"Karte (visuelle Hilfe)",t4:"Wer sie sind – nach Altersgruppe",lv:"Projektion →",
  mapnote:"Die Farbintensität folgt dem gewählten Maß und Kriterium, mit einer festen Skala für alle Jahre.",
- err:"datos.csv konnte nicht geladen werden. Bitte im selben Ordner wie diese Seite ablegen (Wurzel des Repositorys).",
+ err:"datos.xlsx konnte nicht geladen werden. Bitte im selben Ordner wie diese Seite ablegen (Wurzel des Repositorys).",
  note:"Prototyp. Alle Zahlen sind erfunden. Schattierte Bereiche zeigen Unsicherheitsintervalle; gestrichelte Linien sind Projektionen.",desc:"Zwei Eignungskriterien im Vergleich – "}};
 var s=function(k){return T[L][k]},ci=function(r){return r&&r.l!=null?s("k_ci")+" "+f(r.l,"el")+" – "+f(r.h,"el"):""};
 function g(y,sx,a,c,m){var r=D[[y,sx,a,c].join("|")];if(!r)return null;
@@ -140,10 +141,13 @@ $("c1").addEventListener("click",function(e){var r=this.getBoundingClientRect(),
 $("play").addEventListener("click",function(){if(timer){clearInterval(timer);timer=null;return draw()}
  if(+$("year").value>=Y1)$("year").value=Y0;timer=setInterval(function(){var k=+$("year").value+1;if(k>Y1){clearInterval(timer);timer=null;return draw()}$("year").value=k;draw()},650);draw()});
 var sv="en";try{sv=localStorage.getItem("lang")||"en"}catch(e){}L=T[sv]?sv:"en";
-fetch("datos.csv").then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+function ingest(rows){rows.forEach(function(o){if(o.fumador&&String(o.fumador)!=="all")return;
+ var n=function(k){var v=o[k];return v===""||v==null?null:parseFloat(String(v).replace(",","."))};
+ D[[o["año"],o.sexo,o.grupo_edad,o.criterio].join("|")]={pop:n("poblacion"),el:n("n_elegibles"),elL:n("n_elegibles_ic_inf"),elH:n("n_elegibles_ic_sup"),de:n("n_detectados"),deL:n("n_detectados_ic_inf"),deH:n("n_detectados_ic_sup"),st:o.estado_dato}});setLang(L)}
+function fromCsv(){return fetch("datos.csv").then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
  t=t.replace(/^\uFEFF/,"");var ls=t.trim().split(/\r?\n/),dl=ls[0].indexOf(";")>-1?";":",",h=ls[0].split(dl).map(function(x){return x.trim()});
- ls.slice(1).forEach(function(l){var c=l.split(dl),o={};h.forEach(function(k,i){o[k]=(c[i]||"").trim()});if(o.fumador&&o.fumador!=="all")return;
-  var n=function(k){return o[k]===""||o[k]==null?null:parseFloat(o[k].replace(",","."))};
-  D[[o["año"],o.sexo,o.grupo_edad,o.criterio].join("|")]={pop:n("poblacion"),el:n("n_elegibles"),elL:n("n_elegibles_ic_inf"),elH:n("n_elegibles_ic_sup"),de:n("n_detectados"),deL:n("n_detectados_ic_inf"),deH:n("n_detectados_ic_sup"),st:o.estado_dato}});
- setLang(L)}).catch(function(){$("err").hidden=false;setLang(L)});
+ ingest(ls.slice(1).map(function(l){var c=l.split(dl),o={};h.forEach(function(k,i){o[k]=(c[i]||"").trim()});return o}))})}
+fetch("datos.xlsx").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){
+ var wb=XLSX.read(b,{type:"array"}),ws=wb.Sheets["Datos"]||wb.Sheets[wb.SheetNames[0]];
+ ingest(XLSX.utils.sheet_to_json(ws,{defval:""}))}).catch(function(){return fromCsv()}).catch(function(){$("err").hidden=false;setLang(L)});
 </script></body></html>
